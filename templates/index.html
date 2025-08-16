@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake Account Detection</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <style>
+        /* General Styles */
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Intro Screen Styles */
+        .intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            z-index: 1000;
+            animation: fadeOut 1s ease 5s forwards;
+        }
+
+        .intro-screen h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            animation: slideIn 1s ease;
+        }
+
+        .intro-screen p {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            animation: slideIn 1.5s ease;
+        }
+
+        .intro-screen .buttons {
+            display: flex;
+            gap: 20px;
+            animation: fadeIn 2s ease;
+        }
+
+        .intro-screen .buttons button {
+            padding: 10px 20px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .intro-screen .buttons button.choice1 {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .intro-screen .buttons button.choice2 {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .intro-screen .buttons button:hover {
+            opacity: 0.9;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            display: none;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            background-color: white;
+            margin-bottom: 20px;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+        }
+
+        .form-control {
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            padding: 10px;
+        }
+
+        .btn-primary {
+            background-color: #007bff;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+
+        .result-box {
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .status-real {
+            color: #28a745;
+        }
+
+        .status-fake {
+            color: #dc3545;
+        }
+
+        /* Image Styles */
+        .intro-image {
+            width: 200px;
+            height: 200px;
+            margin-bottom: 20px;
+            animation: zoomIn 1s ease;
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; display: none; }
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Intro Screen -->
+    <div class="intro-screen">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Social_media_collection_2020s.png/414px-Social_media_collection_2020s.png" alt="Fake Account Detection" class="intro-image">
+        <h1>Fake Social Media Account Detection</h1>
+        <p>Find Fake Social Media accounts in seconds</p>
+        <div class="buttons">
+            <button class="choice1" onclick="showChoice1()">Choice 1: All Features</button>
+            <button class="choice2" onclick="showChoice2()">Choice 2: By Username</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container py-5">
+            <!-- Predict Fake Account Section (Choice 1) -->
+            <div id="choice1Content" class="card p-4 mb-5">
+                <h3 class="mb-4"><i class="fas fa-user-shield me-2"></i>Predict Fake Account (Manual Input)</h3>
+                <form id="predictForm" onsubmit="predictAccount(event)">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Profile Picture</label>
+                            <select name="profile_pic" class="form-select">
+                                <option>Yes</option>
+                                <option>No</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Ratio of Numeric Characters in Username</label>
+                            <input type="number" name="ratio_numlen_username" step="0.01" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Length of Full Name</label>
+                            <input type="number" name="len_fullname" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Ratio of Numeric Characters in Full Name</label>
+                            <input type="number" name="ratio_numlen_fullname" step="0.01" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Similarity of Name and Username</label>
+                            <select name="sim_name_username" class="form-select">
+                                <option>Full match</option>
+                                <option>Partial match</option>
+                                <option>No match</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Length of Description</label>
+                            <input type="number" name="len_desc" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">External URL</label>
+                            <select name="extern_url" class="form-select">
+                                <option>Yes</option>
+                                <option>No</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Account Privacy</label>
+                            <select name="private" class="form-select">
+                                <option>Yes</option>
+                                <option>No</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Number of Posts</label>
+                            <input type="number" name="num_posts" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Number of Followers</label>
+                            <input type="number" name="num_followers" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Number of Following</label>
+                            <input type="number" name="num_following" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-2"></i>Predict</button>
+                        </div>
+                    </div>
+                </form>
+                <div id="predictResult" class="result-box mt-4"></div>
+            </div>
+
+            <!-- Check Instagram Account Section (Choice 2) -->
+            <div id="choice2Content" class="card p-4" style="display: none;">
+                <h3 class="mb-4"><i class="fas fa-instagram me-2"></i>Check Instagram Account (By Username)</h3>
+                <form id="instaForm" onsubmit="checkInstagram(event)">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label">Username</label>
+                            <input type="text" name="username" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="submit" class="btn btn-primary w-100"><i class="fas fa-check me-2"></i>Check Account</button>
+                        </div>
+                    </div>
+                </form>
+                <div id="instaResult" class="result-box mt-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script>
+        // Show Choice 1 (All Features)
+        function showChoice1() {
+            document.querySelector('.intro-screen').style.display = 'none';
+            document.querySelector('.main-content').style.display = 'block';
+            document.getElementById('choice1Content').style.display = 'block';
+            document.getElementById('choice2Content').style.display = 'none';
+        }
+
+        // Show Choice 2 (By Username)
+        function showChoice2() {
+            document.querySelector('.intro-screen').style.display = 'none';
+            document.querySelector('.main-content').style.display = 'block';
+            document.getElementById('choice1Content').style.display = 'none';
+            document.getElementById('choice2Content').style.display = 'block';
+        }
+
+        // Predict Account Function
+        function predictAccount(event) {
+            event.preventDefault();
+            let formData = new FormData(document.getElementById("predictForm"));
+            fetch("/predict", {
+                method: "POST",
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                let resultDiv = document.getElementById("predictResult");
+                resultDiv.innerHTML = `<div class="alert ${data.result.includes('fake') ? 'alert-danger' : 'alert-success'}">${data.result || data.error}</div>`;
+            });
+        }
+
+        // Check Instagram Account Function
+        function checkInstagram(event) {
+            event.preventDefault();
+            let formData = new FormData(document.getElementById("instaForm"));
+            fetch("/check_instagram", {
+                method: "POST",
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                let resultDiv = document.getElementById("instaResult");
+                if (data.error) {
+                    resultDiv.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="alert ${data.Status.includes('Real') ? 'alert-success' : 'alert-danger'}">
+                            <b>Username:</b> ${data.Username} <br>
+                            <b>Followers:</b> ${data.Followers} <br>
+                            <b>Following:</b> ${data.Following} <br>
+                            <b>Posts:</b> ${data.Posts} <br>
+                            <b>Bio:</b> ${data.Bio} <br>
+                            <b>Status:</b> ${data.Status}
+                        </div>
+                    `;
+                }
+            });
+        }
+    </script>
+</body>
+</html>
